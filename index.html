@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PokéAlbum IA - Coleção & Trocas do Joaquim</title>
+  
+  <!-- Configurações de Aplicativo Web Standalone para iOS e Android (PWA) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PokéAlbum">
+  <meta name="mobile-web-app-capable" content="yes">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="logo-container">
+        <div class="logo-icon"></div>
+        <h1>PokéAlbum <span>IA</span></h1>
+      </div>
+      <div class="active-profile-header" id="header-profile-trigger" style="cursor: pointer;" title="Ajustes do Perfil">
+        <span class="profile-avatar-mini" id="header-avatar">J</span>
+        <span class="profile-name-mini" id="header-profile-name">Joaquim</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary); margin-left: 2px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </div>
+    </header>
+
+    <!-- Top Navigation Buttons -->
+    <nav class="top-nav-buttons">
+      <button class="nav-btn active" data-pane="tab-album">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+        <span>Álbum</span>
+      </button>
+      <button class="nav-btn" data-pane="tab-duplicates">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+        <span>Repetidas</span>
+      </button>
+      <button class="nav-btn" data-pane="tab-trades" style="position: relative;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 8 16 13"></polyline><line x1="21" y1="8" x2="9" y2="8"></line><polyline points="8 21 3 16 8 11"></polyline><line x1="3" y1="16" x2="15" y2="16"></line></svg>
+        <span>Trocas</span>
+        <span class="nav-badge" id="nav-trade-badge" style="display: none;">0</span>
+      </button>
+
+    </nav>
+
+    <!-- TAB 1: MEU ÁLBUM -->
+    <div id="tab-album" class="tab-pane active">
+      <!-- Stats Panel -->
+      <section class="stats-panel">
+        <div class="stat-item">
+          <span class="stat-label">Valor da Coleção</span>
+          <span class="stat-value value-total" id="total-value">R$ 0,00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total de Cartas</span>
+          <span class="stat-value" id="card-count">0</span>
+        </div>
+      </section>
+
+      <!-- Search and Filters -->
+      <section class="search-filter-container">
+        <div class="search-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" class="search-input" id="search-input" placeholder="Pesquisar no álbum...">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px; margin-top: -2px;">
+          <span style="font-size: 0.75rem; color: var(--text-secondary);">Não encontrou sua carta?</span>
+          <button class="btn-open-web" id="open-web-search">Buscar na Internet</button>
+        </div>
+        <div class="filters-scroll" id="filters-container">
+          <!-- Badges generated dynamically -->
+        </div>
+
+        <!-- Layout View & Checklist Controls [NEW] -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 4px 0; border-top: 1px solid var(--panel-border); margin-top: 10px;">
+          <!-- View switcher -->
+          <div style="display: flex; background: rgba(255,255,255,0.03); padding: 3px; border-radius: 8px; border: 1px solid var(--panel-border);">
+            <button id="view-mode-grid" style="background: var(--text-primary); color: var(--bg-color); border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Grade</button>
+            <button id="view-mode-collections" style="background: transparent; color: var(--text-secondary); border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Coleções</button>
+          </div>
+          <!-- Checklist toggle -->
+          <label id="checklist-toggle-container" style="display: flex; align-items: center; gap: 6px; cursor: pointer; opacity: 0.5; transition: opacity 0.2s;">
+            <input type="checkbox" id="checklist-mode-toggle" style="width: 16px; height: 16px; accent-color: var(--accent-color); cursor: pointer;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);" id="checklist-label-text">Ver Faltando (Checklist)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Album Grid Section -->
+      <main class="album-section">
+        <div class="album-title" id="album-tab-title">
+          Minha Coleção <span class="album-count-badge" id="album-count">0</span>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          </div>
+          <h3>Álbum vazio</h3>
+          <p>Use o botão de câmera abaixo para escanear a primeira carta do Joaquim!</p>
+        </div>
+
+        <!-- Grid of Cards -->
+        <div class="album-grid" id="album-grid" style="display: grid;">
+          <!-- Cards populated dynamically -->
+        </div>
+
+        <!-- Collections / Expansões List Grid [NEW] -->
+        <div class="collections-list-grid" id="collections-grid" style="display: none; flex-direction: column; gap: 14px;">
+          <!-- Populated dynamically with progress bars -->
+        </div>
+      </main>
+    </div>
+
+    <!-- TAB 2: CARTAS REPETIDAS -->
+    <div id="tab-duplicates" class="tab-pane">
+      <section class="stats-panel" style="background: linear-gradient(135deg, #1e293b 0%, #111827 100%);">
+        <div class="stat-item">
+          <span class="stat-label">Valor das Repetidas</span>
+          <span class="stat-value" id="dup-value" style="color: #60a5fa;">R$ 0,00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Cartas Repetidas</span>
+          <span class="stat-value" id="dup-count">0</span>
+        </div>
+      </section>
+
+      <main class="album-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <div class="album-title" style="margin-bottom: 0;">
+            Cartas Repetidas (Extras) <span class="album-count-badge" id="dup-badge">0</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-backup" id="btn-export-dup-pdf" style="padding: 6px 12px; font-size: 0.72rem; border-color: rgba(255,255,255,0.15); height: 32px;" title="Exportar PDF de Repetidas">
+              PDF
+            </button>
+            <button class="btn-backup" id="btn-share-dup-wa" style="padding: 6px 12px; font-size: 0.72rem; border-color: #25d366; color: #25d366; height: 32px;" title="Compartilhar no WhatsApp">
+              WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div class="empty-state" id="dup-empty-state">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+          </div>
+          <h3>Nenhuma repetida</h3>
+          <p>Quando você adicionar mais de 1 unidade de uma mesma carta, ela aparecerá aqui para você negociar!</p>
+        </div>
+
+        <div class="album-grid" id="dup-grid" style="display: none;">
+          <!-- Duplicates populated dynamically -->
+        </div>
+      </main>
+    </div>
+
+    <!-- TAB 3: CENTRAL DE TROCAS -->
+    <div id="tab-trades" class="tab-pane">
+      <main class="album-section" style="padding-top: 15px;">
+        <div class="album-title">
+          Central de Trocas
+        </div>
+        <div class="config-desc" style="margin-bottom: 20px;">
+          Veja as cartas que seus amigos têm disponíveis para troca e faça propostas! (Altere o usuário em Ajustes para simular seus amigos).
+        </div>
+
+        <!-- Section: Available for Trade -->
+        <h3 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 6px;">Cartas de Colecionadores</h3>
+        <div class="empty-state" id="trades-empty-state" style="padding: 30px 10px;">
+          <p>Nenhum amigo tem cartas cadastradas para troca no momento.</p>
+        </div>
+        <div class="album-grid" id="trades-grid" style="display: none; margin-bottom: 25px;">
+          <!-- Trade offers populated dynamically -->
+        </div>
+
+        <!-- Section: Incoming Proposals -->
+        <h3 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 6px; margin-top: 20px;">Propostas Recebidas (Mensagens)</h3>
+        <div class="proposals-list" id="proposals-received-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;">
+          <!-- Incoming proposals populated dynamically -->
+        </div>
+
+        <!-- Section: Outgoing Proposals -->
+        <h3 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 6px; margin-top: 25px;">Propostas Enviadas</h3>
+        <div class="proposals-list" id="proposals-sent-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px;">
+          <!-- Outgoing proposals populated dynamically -->
+        </div>
+      </main>
+    </div>
+
+    <!-- TAB 4: AJUSTES / CONFIGURAÇÕES -->
+    <div id="tab-settings" class="tab-pane">
+      <main class="album-section" style="padding-top: 15px;">
+        <div class="album-title">Configurações do App</div>
+
+        <!-- Switch Profile / Multi-User Section -->
+        <div class="config-group" style="margin-top: 15px;">
+          <div class="config-title">Perfil Ativo (Colecionador)</div>
+          <div class="config-desc">
+            Crie novos colecionadores ou alterne entre eles para simular trocas e álbuns separados.
+          </div>
+          <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <select class="config-input" id="profile-select" style="flex: 1.5; height: 46px; background-color: var(--panel-bg); color: #fff;">
+              <!-- Profiles generated dynamically -->
+            </select>
+            <button class="btn-backup" id="btn-delete-profile" style="flex: 0.5; border-color: #ef4444; color: #ef4444;" title="Excluir Perfil">Excluir</button>
+          </div>
+          
+          <div style="display: flex; gap: 10px;">
+            <input type="text" class="config-input" id="new-profile-name" placeholder="Nome do novo colecionador..." style="flex: 1.5;">
+            <button class="btn-save-config" id="btn-create-profile" style="flex: 0.8; font-size: 0.85rem; height: 46px;">Criar Perfil</button>
+          </div>
+        </div>
+
+        <!-- Active Profile Contact Info Section -->
+        <div class="config-group" style="margin-top: 15px;">
+          <div class="config-title">Configurações de Contato de <span id="contact-profile-name">Joaquim</span></div>
+          <div class="config-desc">
+            Insira o telefone para liberar o botão de WhatsApp nas trocas. Se desmarcado, amigos só poderão negociar com você pelo chat interno do app.
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div>
+              <span class="detail-label" style="font-size: 0.75rem;">WhatsApp (DDD + Número, apenas números):</span>
+              <input type="tel" class="config-input" id="profile-phone" placeholder="Ex: 11999998888" style="margin-top: 4px;">
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 4px 0 6px;">
+              <input type="checkbox" id="profile-allow-wa" style="width: 18px; height: 18px; accent-color: var(--accent-color);">
+              <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">Permitir contato direto via WhatsApp</span>
+            </label>
+            <button class="btn-save-config" id="btn-save-contact" style="width: 100%;">Salvar Configurações de Contato</button>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--panel-border); margin: 20px 0;"></div>
+
+        <!-- Gemini API Section -->
+        <div class="config-group">
+          <div class="config-title">Chave API do Gemini (IA Automática)</div>
+          <div class="config-desc">
+            Insira a chave da API do Gemini para escanear de verdade. Gratuito no <a href="https://aistudio.google.com/" target="_blank" class="api-link">Google AI Studio</a>.
+          </div>
+          <input type="password" class="config-input" id="config-api-key" placeholder="Digite sua API Key AI Studio..." style="margin-bottom: 10px;">
+          <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <button class="btn-save-config" id="btn-save-api-key" style="flex: 1;">Salvar Chave API</button>
+            <button class="btn-backup" id="btn-test-api-key" style="flex: 1; border-color: var(--accent-color); color: var(--accent-color); font-family: inherit;">Testar Chave</button>
+          </div>
+          <div id="config-api-status" style="font-size: 0.8rem; text-align: center; min-height: 18px; font-weight: 600;"></div>
+        </div>
+
+        <div style="border-top: 1px solid var(--panel-border); margin: 20px 0;"></div>
+
+        <!-- Backup -->
+        <div class="config-group">
+          <div class="config-title">Backup de Dados</div>
+          <div class="config-desc">
+            Exporte toda a base de dados de colecionadores ou restaure um arquivo de backup.
+          </div>
+          <div class="backup-row">
+            <button class="btn-backup" id="btn-export-backup">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 13 7 8"></polyline><line x1="12" y1="13" x2="12" y2="3"></line></svg>
+              Exportar
+            </button>
+            <button class="btn-backup" id="btn-import-backup">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Importar
+            </button>
+          </div>
+          <input type="file" id="backup-file-input" accept=".json" style="display: none;">
+        </div>
+
+        <!-- Dev Mode -->
+        <div class="config-group">
+          <div class="config-title">Modo Demonstração</div>
+          <button class="btn-backup" id="btn-load-mock-data" style="width: 100%; margin-bottom: 10px;">Carregar Cartas de Teste</button>
+          <button class="btn-action-modal btn-action-delete" id="btn-reset-app" style="width: 100%; margin-top: 5px;">Apagar Todo o Aplicativo</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Floating Action Button (FAB) for scanning -->
+    <button class="scan-fab" id="open-scanner">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      Escanear Carta
+    </button>
+  </div>
+
+  <!-- OVERLAY: Scanner -->
+  <div class="overlay" id="scanner-overlay">
+    <div class="scanner-container">
+      <div class="scanner-header">
+        <span class="scanner-title">Escanear com IA</span>
+        <button class="btn-close-overlay" id="close-scanner">&times;</button>
+      </div>
+
+      <div class="scanner-frame-wrapper">
+        <video class="camera-view" id="webcam" autoplay playsinline muted style="display: none;"></video>
+        <div class="camera-view" id="camera-placeholder" style="background: radial-gradient(circle, #1a2238 0%, #0d1222 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.4));"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          <span style="font-weight: 700; color: #fff;">Pronto para Escanear</span>
+          <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ative a câmera ou faça o upload de uma foto</span>
+        </div>
+        <div class="scanner-frame-corners"></div>
+        <div class="scanner-corners-extra"></div>
+        <div class="scanner-laser" id="scanner-laser" style="display: none;"></div>
+      </div>
+
+      <div class="scanner-info-text" id="scanner-info">
+        Enquadre a carta nos cantos brilhantes. Se a foto estiver ruim, você pode <span id="scanner-to-web-search" style="color: var(--accent-color); font-weight: 700; text-decoration: underline; cursor: pointer;">buscar manualmente</span>.
+      </div>
+
+      <div class="scanner-footer">
+        <div class="scan-controls">
+          <button class="btn-scan-action btn-scan-secondary" id="btn-toggle-camera">Ativar Câmera</button>
+          <button class="btn-scan-action btn-scan-secondary" id="btn-upload-file">Subir Foto</button>
+        </div>
+        <button class="btn-scan-action btn-scan-primary" id="btn-capture" style="display: none; max-width: 320px; width: 100%;">
+          Capturar e Analisar
+        </button>
+        <input type="file" id="file-input" accept="image/*" style="display: none;">
+      </div>
+
+      <div class="loading-overlay" id="scan-loading">
+        <div class="poke-spinner"></div>
+        <div class="loading-text" id="loading-text">Analisando Carta com IA...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Card Details -->
+  <div class="overlay" id="details-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="scanner-title">Ficha da Carta</span>
+        <button class="btn-close-overlay" id="close-details">&times;</button>
+      </div>
+
+      <div class="card-stage">
+        <div class="card-interact" id="detail-card-3d">
+          <div class="card-shine-overlay" id="detail-card-shine"></div>
+          <img src="" alt="Carta Pokémon" id="detail-card-img">
+        </div>
+      </div>
+
+      <div class="card-details-info">
+        <div class="detail-main-header">
+          <div>
+            <h2 class="detail-title" id="detail-name">Nome da Carta</h2>
+            <div class="detail-collection" id="detail-collection">Coleção</div>
+          </div>
+          <span class="type-tag detail-type-badge" id="detail-type">Tipo</span>
+        </div>
+
+        <!-- Descrição / História da carta em posição premium de topo -->
+        <div class="detail-description" id="detail-description" style="margin-top: 12px; margin-bottom: 8px; font-style: italic; font-size: 0.82rem; line-height: 1.4; color: var(--text-secondary); background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--accent-color);">
+          Descrição da carta.
+        </div>
+
+        <!-- Game Mode/Platform Toggle [NEW] -->
+        <div style="background: var(--panel-bg); padding: 12px 16px; border-radius: 16px; border: 1px solid var(--panel-border); margin-top: 5px; display: flex; justify-content: space-between; align-items: center;">
+          <span class="detail-label">Tipo de Coleção</span>
+          <div style="display: flex; background: rgba(0,0,0,0.25); padding: 3px; border-radius: 8px;" id="game-mode-toggle-box">
+            <button class="btn-game-mode-tab active" id="btn-mode-physical">Físico 🃏</button>
+            <button class="btn-game-mode-tab" id="btn-mode-pocket">Pocket 📱</button>
+          </div>
+        </div>
+
+        <!-- Quantity & Trade Status Controls -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--panel-bg); padding: 16px; border-radius: 16px; border: 1px solid var(--panel-border); margin-top: 10px;">
+          <div class="detail-item">
+            <span class="detail-label">Quantidade</span>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+              <button class="btn-backup" id="btn-qty-dec" style="padding: 4px 10px; font-weight: bold; min-width: 32px; height: 32px;">-</button>
+              <span id="detail-qty" style="font-size: 1.1rem; font-weight: 800; color: #fff;">1</span>
+              <button class="btn-backup" id="btn-qty-inc" style="padding: 4px 10px; font-weight: bold; min-width: 32px; height: 32px;">+</button>
+            </div>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Para Troca?</span>
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
+              <input type="checkbox" id="detail-for-trade" style="cursor: pointer; width: 20px; height: 20px; accent-color: var(--accent-color);">
+              <span style="font-size: 0.9rem; font-weight: 700;">Sim</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Nº Carta</span>
+            <span class="detail-value" id="detail-number">---</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Vida (HP)</span>
+            <span class="detail-value" id="detail-hp">---</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Ano</span>
+            <span class="detail-value" id="detail-year">---</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Raridade</span>
+            <span class="detail-value" id="detail-rarity" style="grid-column: span 2;">---</span>
+          </div>
+          <div class="detail-item" id="btn-toggle-holo" style="cursor: pointer;" title="Clique para alternar o brilho">
+            <span class="detail-label">Holográfica (Toque)</span>
+            <span class="detail-value" id="detail-holo" style="color: var(--accent-color); text-decoration: underline; font-weight: 800;">Não</span>
+          </div>
+        </div>
+
+        <div class="detail-price-box">
+          <div>
+            <span class="detail-label" style="color: rgba(255, 215, 0, 0.75);">Valor Estimado (BRL)</span>
+            <div class="detail-price-main" id="detail-price-brl">R$ 0,00</div>
+          </div>
+          <div class="detail-price-usd" id="detail-price-usd">US$ 0.00</div>
+        </div>
+
+        <div class="detail-actions" style="margin-top: 15px;">
+          <button class="btn-action-modal btn-action-delete" id="btn-delete-card">Excluir do Álbum</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Web Search -->
+  <div class="overlay" id="web-search-overlay">
+    <div class="modal-content" style="margin-top: 25px; padding: 20px;">
+      <div class="modal-header">
+        <span class="scanner-title">Buscar na Internet</span>
+        <button class="btn-close-overlay" id="close-web-search">&times;</button>
+      </div>
+      
+      <div class="config-desc" style="margin-bottom: 12px;">
+        Digite o nome do Pokémon para buscar todas as cartas oficiais digitalizadas.
+      </div>
+
+      <div class="search-wrapper" style="margin-bottom: 12px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="search-input" id="web-search-input" placeholder="Ex: Charizard, Pikachu, Mewtwo...">
+      </div>
+      
+      <button class="btn-save-config" id="btn-trigger-web-search" style="margin-bottom: 20px;">Pesquisar na Web</button>
+      
+      <div style="flex-grow: 1; overflow-y: auto; position: relative; min-height: 200px;">
+        <div class="loading-overlay" id="web-search-loading" style="position: absolute; background: rgba(8, 10, 19, 0.85); border-radius: 16px;">
+          <div class="poke-spinner"></div>
+          <div class="loading-text" style="font-size: 0.95rem; margin-top: 10px;">Buscando na Internet...</div>
+        </div>
+        
+        <div class="empty-state" id="web-search-empty" style="padding: 40px 10px;">
+          <div class="empty-icon" style="width: 50px; height: 50px; opacity: 0.15;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <p style="font-size: 0.85rem;">Escreva o nome do Pokémon acima para carregar as cartas.</p>
+        </div>
+        
+        <div class="album-grid" id="web-search-grid" style="display: none;">
+          <!-- Web results grid -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: Trade Proposal Selector -->
+  <div class="overlay" id="trade-proposal-overlay">
+    <div class="modal-content" style="margin-top: 30px; padding: 20px;">
+      <div class="modal-header">
+        <span class="scanner-title">Fazer Proposta de Troca</span>
+        <button class="btn-close-overlay" id="close-trade-proposal">&times;</button>
+      </div>
+
+      <div class="config-desc" id="trade-proposal-instructions" style="margin-bottom: 10px;">
+        Selecione uma das suas cartas repetidas para oferecer em troca da carta de seu amigo.
+      </div>
+
+      <!-- Attached Message Input -->
+      <div class="config-group" style="margin-bottom: 15px;">
+        <span class="detail-label">Mensagem para o amigo (Opcional):</span>
+        <input type="text" class="config-input" id="trade-proposal-message" placeholder="Ex: Oi! Quer trocar pelo meu Pikachu?" style="margin-top: 4px;">
+      </div>
+
+      <div style="flex-grow: 1; overflow-y: auto;">
+        <div class="empty-state" id="proposal-selector-empty" style="padding: 30px 10px;">
+          <p>Você não tem cartas em seu álbum para oferecer. Adicione cartas primeiro!</p>
+        </div>
+        <div class="album-grid" id="proposal-selector-grid" style="display: none;">
+          <!-- User's cards for offering -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
