@@ -195,7 +195,7 @@
     <!-- TAB 4: AJUSTES / CONFIGURAÇÕES -->
     <div id="tab-settings" class="tab-pane">
       <main class="album-section" style="padding-top: 15px;">
-        <div class="album-title">Configurações do App</div>
+        <div id="settings-title-trigger" class="album-title" style="cursor: pointer;" title="Toque 5 vezes para exibir configurações avançadas">Configurações do App</div>
 
         <!-- Switch Profile / Multi-User Section -->
         <div class="config-group" style="margin-top: 15px;">
@@ -235,10 +235,10 @@
           </div>
         </div>
 
-        <div style="border-top: 1px solid var(--panel-border); margin: 20px 0;"></div>
+        <div id="gemini-divider" style="border-top: 1px solid var(--panel-border); margin: 20px 0; display: none;"></div>
 
         <!-- Gemini API Section -->
-        <div class="config-group">
+        <div class="config-group" id="gemini-config-group" style="display: none;">
           <div class="config-title">Chave API do Gemini (IA Automática)</div>
           <div class="config-desc">
             Insira a chave da API do Gemini para escanear de verdade. Gratuito no <a href="https://aistudio.google.com/" target="_blank" class="api-link">Google AI Studio</a>.

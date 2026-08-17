@@ -1664,6 +1664,25 @@ function setupEventListeners() {
     switchTab('tab-settings');
   });
 
+  // Habilitador secreto do menu de Desenvolvedor (Chave API) ao clicar 5 vezes no título
+  let devClicks = 0;
+  const trigger = document.getElementById('settings-title-trigger');
+  if (trigger) {
+    trigger.addEventListener('click', () => {
+      devClicks++;
+      if (devClicks >= 5) {
+        const group = document.getElementById('gemini-config-group');
+        const divider = document.getElementById('gemini-divider');
+        if (group && divider) {
+          group.style.display = 'block';
+          divider.style.display = 'block';
+          alert("Modo Desenvolvedor Ativado! Ajustes da Chave API do Gemini liberados.");
+        }
+        devClicks = 0;
+      }
+    });
+  }
+
   // Alternador de Visualização (Grade vs Coleções)
   dom.viewModeGrid.addEventListener('click', () => {
     state.viewMode = 'grid';
