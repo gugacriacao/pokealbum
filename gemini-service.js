@@ -29,9 +29,11 @@ export function isSimulatorMode() {
 }
 
 export function isStandaloneMode() {
-  return window.location.origin.includes('capacitor://') || 
-         (window.location.origin.includes('http://localhost') && !window.location.port) ||
-         window.location.protocol === 'file:';
+  // Se estiver rodando no nosso servidor backend de desenvolvimento (localhost:3000 ou 127.0.0.1:3000), usa o backend.
+  // Caso contrário (GitHub Pages, Capacitor no celular, file:, Vercel, etc.), roda em modo Standalone!
+  const isLocalBackend = window.location.origin.includes('localhost:3000') || 
+                         window.location.origin.includes('127.0.0.1:3000');
+  return !isLocalBackend;
 }
 
 /**
