@@ -44,11 +44,9 @@ const OLD_LOCAL_STORAGE_KEY = 'pokealbum_joaquim_collection';
 
 // Estado global da aplicação
 let db = {
-  users: [
-    { id: 'user-joaquim', name: 'Joaquim', collection: [] }
-  ],
+  users: [],
   proposals: [],
-  currentUserId: 'user-joaquim'
+  currentUserId: ''
 };
 
 let state = {
@@ -193,6 +191,21 @@ const dom = {
 async function init() {
   await fetchUsdRate();
   await loadDatabase();
+  
+  // Se for um aparelho novo (ex: celular do Bruno ou Pedro), solicita o nome do colecionador na primeira inicialização
+  if (!db.users || db.users.length === 0) {
+    let name = prompt("Bem-vindo ao PokéAlbum! Qual é o seu nome para criar o seu álbum?");
+    if (!name || name.trim() === '') {
+      name = "Colecionador";
+    }
+    db.users = [{ id: 'user-' + Date.now(), name: name.trim(), collection: [] }];
+    db.currentUserId = db.users[0].id;
+    saveDatabase();
+  }
+  
+  // Verifica se o usuário abriu um link de compartilhamento de repetidas de um amigo
+  checkAndImportSharedData();
+  
   dom.configApiKey.value = getApiKey();
   setupEventListeners();
   updateViewModeButtons();
@@ -2329,7 +2342,7 @@ function exportDuplicatesPDF() {
   printWindow.document.close();
 }
 
-// Compartilhar Cartas Repetidas diretamente no WhatsApp
+// Compartilhar Cartas Repetidas diretamente no WhatsApp com link de importação automática
 function shareDuplicatesWhatsApp() {
   const user = getCurrentUser();
   const cards = user.collection || [];
@@ -2360,11 +2373,77 @@ function shareDuplicatesWhatsApp() {
   });
   
   const totalBrl = duplicates.reduce((sum, card) => sum + (card.priceUSD * (card.quantity - 1) * usdToBrlRate), 0);
-  text += `*Valor Estimado Total:* ${totalBrl.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}\n`;
+  text += `*Valor Estimado Total:* ${totalBrl.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}\n\n`;
+  
+  // Cria o link de importação dinâmica para abrir no celular do amigo
+  const shareData = duplicates.map(c => [
+    c.name, c.number, c.collection, c.type, c.priceUSD, c.rarity, c.imageUrl
+  ].join('|')).join('~');
+  
+  const origin = window.location.origin.includes('localhost') ? window.location.origin : 'https://gugacriacao.github.io/pokealbum';
+  const shareUrl = `${origin}${window.location.pathname}?importName=${encodeURIComponent(user.name)}&importData=${encodeURIComponent(shareData)}`;
+  
+  text += `👉 Abra minhas repetidas no seu PokéAlbum clicando neste link:\n${shareUrl}\n\n`;
   text += `Interessados, falem comigo para trocas! ⚡`;
   
   const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
   window.open(waUrl, '_blank');
+}
+
+// Importa lista de repetidas compartilhadas por um amigo via Link de WhatsApp
+function checkAndImportSharedData() {
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const importName = urlParams.get('importName');
+    const importData = urlParams.get('importData');
+    
+    if (importName && importData) {
+      const cardsRaw = importData.split('~');
+      const importedCards = cardsRaw.map(raw => {
+        const parts = raw.split('|');
+        return {
+          id: 'imported-' + Date.now() + '-' + Math.random(),
+          name: parts[0],
+          number: parts[1],
+          collection: parts[2],
+          type: parts[3],
+          priceUSD: parseFloat(parts[4]) || 0,
+          rarity: parts[5],
+          quantity: 2, // Marca como repetida
+          forTrade: true,
+          gameMode: 'fisico',
+          imageUrl: parts[6] || 'https://images.pokemontcg.io/base1/58_hires.png'
+        };
+      });
+      
+      // Procura se o amigo já está cadastrado localmente para atualizar a lista dele
+      const existingUserIndex = db.users.findIndex(u => u.name.toLowerCase() === importName.toLowerCase());
+      
+      if (existingUserIndex !== -1) {
+        db.users[existingUserIndex].collection = importedCards;
+      } else {
+        db.users.push({
+          id: 'user-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+          name: importName,
+          collection: importedCards
+        });
+      }
+      
+      saveDatabase();
+      
+      // Limpa os parâmetros da URL para evitar re-importação ao recarregar a página
+      window.history.replaceState({}, document.title, window.location.pathname);
+      
+      // Avisa o usuário sobre a importação bem-sucedida!
+      setTimeout(() => {
+        alert(`Lista de cartas repetidas de ${importName} importada com sucesso para a sua aba de Trocas! 🤝`);
+        // Redireciona para a aba de trocas para ele ver as opções
+        switchTab('tab-trade');
+      }, 500);
+    }
+  } catch (err) {
+    console.error("Falha ao importar dados do amigo:", err);
+  }
 }
 
 // Inicia o app
